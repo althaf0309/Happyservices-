@@ -32,7 +32,7 @@ export function bookHref(ctx: { service?: Named; town?: Named }) {
 /** Slim slug/name index of the catalogue for client components (keeps the RSC payload small). */
 export function buildSiteIndex(
   services: Named[],
-  districts: { slug: string; name: string; towns: Named[] }[],
+  districts: { slug: string; name: string; towns: Named[]; services: string[] }[],
 ): SiteIndex {
   return {
     services: services.map(({ slug, name }) => ({ slug, name })),
@@ -40,6 +40,7 @@ export function buildSiteIndex(
       slug: d.slug,
       name: d.name,
       towns: d.towns.map(({ slug, name }) => ({ slug, name })),
+      services: d.services,
     })),
   };
 }

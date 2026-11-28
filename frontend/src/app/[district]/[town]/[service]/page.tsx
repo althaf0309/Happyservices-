@@ -43,6 +43,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     description: page.metaDescription || page.intro.slice(0, 160),
     path: pagePath({ district, town, service }),
     ogImage: ogImageFor(district),
+    noindex: !page.isIndexable,
   });
 }
 

@@ -78,6 +78,28 @@ test.describe('booking form', () => {
     await expect(form.getByLabel('Name')).toBeFocused();
   });
 
+  test('a service not offered in the chosen town shows a message instead of submitting', async ({ page }) => {
+    const requests = await mockBookings(page, created);
+    await page.goto('/book');
+    const form = bookingForm(page);
+    await form.getByLabel('Name').fill('Anil Kumar');
+    await form.getByLabel('Mobile number').fill('9847012345');
+    await form.getByLabel('Service needed').selectOption('plumbing');
+    await form.getByLabel('Your location').selectOption('guruvayoor');
+    await expect(form.getByText("Plumbing isn't available in Thrissur")).toBeVisible();
+    await form.getByRole('button', { name: 'Request Service' }).click();
+    await expect(form.getByLabel('Service needed')).toBeFocused();
+    expect(requests).toHaveLength(0);
+    // Only Thrissur's services are offered once a Thrissur town is chosen.
+    await form.getByLabel('Service needed').selectOption('ac-service');
+    await expect(form.getByLabel('Service needed').locator('option')).toHaveText([
+      'Choose a service',
+      'AC Service',
+      'Refrigerator Repair',
+      'Washing Machine Repair',
+    ]);
+  });
+
   test('"Other area" asks for the area and sends town=null', async ({ page }) => {
     const requests = await mockBookings(page, created);
     await page.goto('/book');

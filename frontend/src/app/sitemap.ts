@@ -4,7 +4,7 @@ import { absoluteUrl } from '@/lib/seo';
 
 export const revalidate = 3600;
 
-/** Built from the API; unpublished service × town pages never appear. */
+/** Built from the API; unpublished or not-yet-indexable service × town pages never appear. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [services, districts, pages] = await Promise.all([api.services(), api.locations(), api.publishedPages()]);
 
@@ -18,6 +18,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...services.map((s) => ({ url: absoluteUrl(`/services/${s.slug}`), priority: 0.7 })),
     ...districts.map((d) => ({ url: absoluteUrl(`/locations/${d.slug}`), priority: 0.8 })),
     ...districts.flatMap((d) => d.towns.map((t) => ({ url: absoluteUrl(`/${d.slug}/${t.slug}`), priority: 0.7 }))),
-    ...pages.map((p) => ({ url: absoluteUrl(pagePath(p)), lastModified: p.updatedAt, priority: 0.9 })),
+    ...pages.filter((p) => p.isIndexable).map((p) => ({ url: absoluteUrl(pagePath(p)), lastModified: p.updatedAt, priority: 0.9 })),
   ];
 }

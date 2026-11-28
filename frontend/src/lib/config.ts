@@ -6,6 +6,26 @@ export const CONTACT = {
   email: 'newhappyservices@gmail.com',
 } as const;
 
+/** Staffed offices (SEO audit, Nov 2026). Thrissur gets one once its address is final. */
+export const OFFICES = [
+  {
+    district: 'kannur',
+    name: 'Kannur office',
+    streetAddress: '16/309, Padannakkara - Parapram Road',
+    locality: 'Pinarayi',
+    postalCode: '670741',
+  },
+  {
+    district: 'kochi',
+    name: 'Kochi office',
+    streetAddress: 'X7PV+G97, Kathrikadavu, Kaloor',
+    locality: 'Ernakulam',
+    postalCode: '682017',
+  },
+] as const;
+
+export const officeAddress = (o: (typeof OFFICES)[number]) => `${o.streetAddress}, ${o.locality} ${o.postalCode}`;
+
 export const SITE = {
   name: 'Happy Services',
   tagline: 'Home & appliance care · Kerala',

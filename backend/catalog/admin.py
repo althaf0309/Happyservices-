@@ -28,6 +28,24 @@ class ServiceAreaForm(forms.ModelForm):
         fields = "__all__"
 
 
+class ServiceForm(forms.ModelForm):
+    brands = LinesField(
+        required=False, help_text="Confirmed brands only, one per line. Plain names, no logos. Empty hides the block."
+    )
+
+    class Meta:
+        model = Service
+        fields = "__all__"
+
+
+class DistrictForm(forms.ModelForm):
+    also_serving = LinesField(required=False, help_text="One place per line. Shown as 'Also serving' on the hub.")
+
+    class Meta:
+        model = District
+        fields = "__all__"
+
+
 class SubServiceInline(admin.TabularInline):
     model = SubService
     extra = 0
@@ -44,6 +62,7 @@ class ServiceAdmin(admin.ModelAdmin):
     list_editable = ["is_popular", "is_featured", "is_active", "sort_order"]
     prepopulated_fields = {"slug": ["name"]}
     inlines = [SubServiceInline, CommonProblemInline]
+    form = ServiceForm
 
 
 class TownInline(admin.TabularInline):
@@ -57,6 +76,8 @@ class DistrictAdmin(admin.ModelAdmin):
     list_display = ["name", "slug", "tagline", "sort_order"]
     prepopulated_fields = {"slug": ["name"]}
     inlines = [TownInline]
+    form = DistrictForm
+    filter_horizontal = ["services"]
 
 
 @admin.register(Town)
@@ -69,14 +90,14 @@ class TownAdmin(admin.ModelAdmin):
 @admin.register(ServiceArea)
 class ServiceAreaAdmin(admin.ModelAdmin):
     form = ServiceAreaForm
-    list_display = ["title", "service", "town", "is_published", "updated_at"]
-    list_editable = ["is_published"]
-    list_filter = ["is_published", "service", "town__district"]
+    list_display = ["title", "service", "town", "is_published", "is_indexable", "updated_at"]
+    list_editable = ["is_published", "is_indexable"]
+    list_filter = ["is_published", "is_indexable", "service", "town__district"]
     search_fields = ["title", "town__name", "service__name"]
     list_select_related = ["service", "town"]
     actions = ["publish", "unpublish", "copy_types_and_brands"]
     fieldsets = [
-        (None, {"fields": ["service", "town", "is_published"]}),
+        (None, {"fields": ["service", "town", "is_published", "is_indexable"]}),
         ("Page copy", {"fields": ["title", "intro", "hero_image", "hero_image_alt"]}),
         ("Blocks", {"fields": ["types", "brands", "areas_covered"]}),
         ("Search engines", {"fields": ["meta_title", "meta_description"]}),

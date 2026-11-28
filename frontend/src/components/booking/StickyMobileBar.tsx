@@ -40,10 +40,9 @@ export function FloatingWhatsApp({ index }: { index: SiteIndex }) {
     <WhatsAppLink
       {...ctx}
       placement="floating"
-      aria-label="Chat with us on WhatsApp"
-      className="fixed bottom-[76px] right-4 z-40 grid h-14 w-14 place-items-center rounded-full bg-whatsapp text-white shadow-lift transition-transform duration-hover ease-brand hover:-translate-y-1 lg:bottom-6 lg:right-6"
+      className="fixed bottom-[76px] right-4 z-40 inline-flex h-14 items-center gap-2 rounded-full bg-whatsapp px-5 font-semibold text-white shadow-lift transition-transform duration-hover ease-brand hover:-translate-y-1 lg:bottom-6 lg:right-6"
     >
-      <MessageCircle size={26} strokeWidth={1.8} aria-hidden />
+      <MessageCircle size={24} strokeWidth={1.8} aria-hidden /> WhatsApp us
     </WhatsAppLink>
   );
 }

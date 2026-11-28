@@ -64,6 +64,35 @@ class CatalogApiTests(TestCase):
         # A never-published service (painting) is also 404.
         self.assertEqual(self.client.get("/api/v1/pages/thrissur/guruvayoor/painting").status_code, 404)
 
+    def test_district_coverage_follows_audit(self):
+        districts = {d["slug"]: d for d in self.client.get("/api/v1/locations").json()}
+        self.assertEqual(districts["thrissur"]["services"], ["ac-service", "refrigerator-repair", "washing-machine-repair"])
+        self.assertIn("tv-service", districts["kannur"]["services"])
+        self.assertNotIn("tv-service", districts["kochi"]["services"])
+        self.assertIn("Chavakkad", districts["thrissur"]["alsoServing"])
+        hub = self.client.get("/api/v1/locations/thrissur").json()
+        self.assertEqual([s["slug"] for s in hub["services"]], districts["thrissur"]["services"])
+        tv = self.client.get("/api/v1/services/tv-service").json()
+        self.assertEqual([d["slug"] for d in tv["availableIn"]], ["kannur"])
+
+    def test_page_for_service_not_offered_stays_offline_even_if_published(self):
+        ServiceArea.objects.filter(service__slug="plumbing", town__slug="guruvayoor").update(is_published=True)
+        self.assertEqual(self.client.get("/api/v1/pages/thrissur/guruvayoor/plumbing").status_code, 404)
+        published = self.client.get("/api/v1/pages/published").json()
+        self.assertFalse(any(p["district"] == "thrissur" and p["service"] == "plumbing" for p in published))
+        town = self.client.get("/api/v1/locations/thrissur/guruvayoor").json()
+        self.assertNotIn("plumbing", [s["slug"] for s in town["services"]])
+        landing = self.client.get("/api/v1/pages/thrissur/guruvayoor/ac-service").json()
+        self.assertNotIn("plumbing", [s["slug"] for s in landing["nearby"]["otherServices"]])
+
+    def test_landing_pages_are_noindex_until_ticked(self):
+        page = self.client.get("/api/v1/pages/kannur/thalassery/ac-service").json()
+        self.assertFalse(page["isIndexable"])
+        ServiceArea.objects.filter(service__slug="ac-service", town__slug="thalassery").update(is_indexable=True)
+        published = self.client.get("/api/v1/pages/published").json()
+        row = next(p for p in published if p["town"] == "thalassery" and p["service"] == "ac-service")
+        self.assertTrue(row["isIndexable"])
+
     def test_wrong_district_for_town_is_404(self):
         self.assertEqual(self.client.get("/api/v1/pages/kannur/guruvayoor/ac-service").status_code, 404)
         self.assertEqual(self.client.get("/api/v1/locations/kannur/guruvayoor").status_code, 404)

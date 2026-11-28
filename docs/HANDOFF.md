@@ -166,4 +166,4 @@ Nothing below needs a code change. Each item is filled in from the Django admin 
 | OpenAPI at `/api/v1/schema`; TS types regenerate | Yes (`npm run gen:types`). CI validates the schema with `--fail-on-warn`. |
 | Seed + migrations from a clean DB in CI | `.github/workflows/ci.yml` (backend job) |
 
-**Tests:** backend 26 (`python manage.py test`), frontend unit 20 (`npm test`), e2e + axe 67 (`npm run test:e2e`, both widths). CI runs all three.
+**Tests:** backend 30 (`python manage.py test`), frontend unit 29 (`npm test`), e2e + axe 75 (`npm run test:e2e`, both widths). CI runs all three.

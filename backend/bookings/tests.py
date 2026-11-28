@@ -73,6 +73,14 @@ class BookingApiTests(TestCase):
         res = self.client.post(URL, payload(town=None, otherLocation="Payyanur"), format="json")
         self.assertEqual(res.status_code, 201, res.content)
 
+    def test_service_must_be_offered_in_the_town_district(self):
+        res = self.client.post(URL, payload(service="plumbing", town="guruvayoor"), format="json")
+        self.assertEqual(res.status_code, 400)
+        self.assertIn("isn't available in Thrissur", res.json()["errors"]["service"][0])
+        self.assertEqual(Booking.objects.count(), 0)
+        ok = self.client.post(URL, payload(service="plumbing", town="thalassery"), format="json")
+        self.assertEqual(ok.status_code, 201)
+
     def test_location_required(self):
         res = self.client.post(URL, payload(town=None), format="json")
         self.assertEqual(res.status_code, 400)

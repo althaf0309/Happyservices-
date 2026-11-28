@@ -68,8 +68,44 @@ test.describe('SEO and structured data', () => {
     const res = await page.goto('/thrissur/guruvayoor/painting');
     expect(res?.status()).toBe(404);
     const sitemap = await (await request.get('/sitemap.xml')).text();
-    expect(sitemap).toContain('/thrissur/guruvayoor/ac-service');
+    expect(sitemap).toContain('/locations/thrissur');
     expect(sitemap).not.toContain('/thrissur/guruvayoor/painting');
+  });
+
+  test('town × service pages stay live but noindex, and out of the sitemap, until ready', async ({ page, request }) => {
+    const res = await page.goto('/thrissur/guruvayoor/ac-service');
+    expect(res?.status()).toBe(200);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+    await page.goto('/locations/thrissur');
+    await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+    const sitemap = await (await request.get('/sitemap.xml')).text();
+    expect(sitemap).not.toContain('/thrissur/guruvayoor/ac-service');
+  });
+
+  test('old-site URLs redirect in one 301 hop', async ({ request }) => {
+    const cases: [string, string][] = [
+      ['/home', '/'],
+      ['/ac-service', '/services/ac-service'],
+      ['/refrigarator-service', '/services/refrigerator-repair'],
+      ['/contact.html', '/contact'],
+      ['/gallery', '/about'],
+      ['/thrissur/guruvayoor/plumbing', '/thrissur/guruvayoor'],
+    ];
+    for (const [from, to] of cases) {
+      const res = await request.get(from, { maxRedirects: 0 });
+      expect(res.status(), from).toBe(301);
+      expect(new URL(res.headers().location, 'http://x').pathname, from).toBe(to);
+    }
+    expect((await request.get('/blog', { maxRedirects: 0 })).status()).toBe(410);
+  });
+
+  test('Thrissur lists only the services it offers', async ({ page }) => {
+    await page.goto('/locations/thrissur');
+    const all = page.getByRole('region', { name: /All services available in Thrissur/ });
+    await expect(all.getByRole('link')).toHaveText([/AC service/, /Refrigerator repair/, /Washing machine repair/]);
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /^AC, fridge and washing machine repair in Thrissur Town/);
+    await page.goto('/services/tv-service');
+    await expect(page.getByText('Available in Kannur only.')).toBeVisible();
   });
 });
 

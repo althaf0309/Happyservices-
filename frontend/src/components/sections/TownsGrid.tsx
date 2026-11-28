@@ -2,6 +2,7 @@ import { ChevronRight, MessageCircle } from 'lucide-react';
 import Link from 'next/link';
 import { WhatsAppLink } from '@/components/booking/ContactActions';
 import { SectionHeading } from '@/components/ui/SectionHeading';
+import { serviceTags } from '@/lib/text';
 import type { District } from '@/types/api';
 
 export function TownsGrid({ districts }: { districts: District[] }) {
@@ -33,7 +34,7 @@ export function TownsGrid({ districts }: { districts: District[] }) {
                   <Link href={`/${d.slug}/${t.slug}`} className="group flex min-h-[56px] items-center justify-between gap-2 py-3">
                     <span>
                       <span className="block font-semibold group-hover:text-happy">{t.name}</span>
-                      <span className="block text-sm text-slate">AC · Fridge · Washing machine · Home services</span>
+                      <span className="block text-sm text-slate">{serviceTags(d.services)}</span>
                     </span>
                     <ChevronRight size={20} strokeWidth={1.8} className="shrink-0 text-slate group-hover:text-happy" aria-hidden />
                   </Link>

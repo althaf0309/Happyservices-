@@ -16,7 +16,7 @@ import { api } from '@/lib/api';
 import { CONTACT } from '@/lib/config';
 import { buildSiteIndex } from '@/lib/pageContext';
 import { ogImageFor, pageMetadata } from '@/lib/seo';
-import { serviceLabel } from '@/lib/text';
+import { clampDescription, serviceLabel, servicesHeading, servicesSummary } from '@/lib/text';
 
 type Params = Promise<{ district: string; town: string }>;
 
@@ -32,8 +32,10 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const { district, town } = await params;
   const page = await api.town(district, town);
   return pageMetadata({
-    title: `Home & Appliance Services in ${page.town.name}`,
-    description: `AC, fridge and washing machine repair, plumbing and electrical work in ${page.town.name}, ${page.district.name}. Book by phone, WhatsApp or online — quote before any work.`,
+    title: `${servicesHeading(page.district.services)} in ${page.town.name}`,
+    description: clampDescription(
+      `${servicesSummary(page.district.services)} in ${page.town.name}, ${page.district.name}. Book by phone, WhatsApp or online — quote before any work.`,
+    ),
     path: `/${district}/${town}`,
     ogImage: ogImageFor(district),
   });
@@ -61,10 +63,11 @@ export default async function TownPage({ params }: { params: Params }) {
           <Chip>
             <MapPin size={16} strokeWidth={1.8} aria-hidden /> {page.district.name} district
           </Chip>
-          <h1 className="h1 mt-4">Home &amp; Appliance Services in {page.town.name}</h1>
+          <h1 className="h1 mt-4">
+            {servicesHeading(page.district.services)} in {page.town.name}
+          </h1>
           <p className="lead mt-4">
-            {page.town.blurb} Book AC, fridge and washing machine repair, plumbing, electrical work and more with a local Happy
-            Services team.
+            {page.town.blurb} Book {servicesSummary(page.district.services)} with a local Happy Services team.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <WhatsAppLink town={twn} placement="town_hero" className={buttonClasses('whatsapp')}>

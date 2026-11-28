@@ -34,6 +34,10 @@ export interface District {
   summary: string;
   image: Image | null;
   towns: Town[];
+  /** Slugs of the services offered in this district. */
+  services: string[];
+  /** Places served without their own page ("Also serving"). */
+  alsoServing: string[];
 }
 
 export interface Faq {
@@ -64,6 +68,9 @@ export interface CommonProblem {
 
 export interface ServiceDetail extends Service {
   description: string;
+  brands: string[];
+  /** Districts that offer this service. */
+  availableIn: { slug: string; name: string }[];
   subServices: SubService[];
   commonProblems: CommonProblem[];
   faqs: Faq[];
@@ -96,6 +103,7 @@ export interface PublishedPage {
   town: string;
   service: string;
   updatedAt: string;
+  isIndexable: boolean;
 }
 
 export interface LandingPage {
@@ -107,6 +115,8 @@ export interface LandingPage {
   metaTitle: string;
   metaDescription: string;
   heroImage: Image | null;
+  /** False until the page passes the town-page brief: rendered noindex and left out of the sitemap. */
+  isIndexable: boolean;
   subServices: SubService[];
   commonProblems: CommonProblem[];
   types: string[];

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { CONTACT, SITE } from './config';
+import { CONTACT, OFFICES, SITE } from './config';
 
 export const absoluteUrl = (path: string) => `${SITE.url}${path === '/' ? '' : path}`;
 
@@ -9,10 +9,13 @@ export function pageMetadata(opts: {
   path: string;
   ogImage?: string;
   absoluteTitle?: boolean;
+  /** Keep the page out of Google's index but let it follow the links. */
+  noindex?: boolean;
 }): Metadata {
   return {
     title: opts.absoluteTitle ? { absolute: opts.title } : opts.title,
     description: opts.description,
+    ...(opts.noindex ? { robots: { index: false, follow: true } } : {}),
     alternates: { canonical: absoluteUrl(opts.path) },
     openGraph: {
       title: opts.title,
@@ -36,8 +39,8 @@ const businessRef = () => ({
   telephone: CONTACT.phoneDisplay.replace(/\s/g, ''),
 });
 
-/** Sitewide LocalBusiness. No AggregateRating until real reviews exist. */
-export function businessJsonLd(districts: { name: string }[]) {
+/** Sitewide LocalBusiness, with one LocalBusiness per staffed office. No AggregateRating until real reviews exist. */
+export function businessJsonLd(districts: { slug: string; name: string }[]) {
   return {
     '@context': 'https://schema.org',
     ...businessRef(),
@@ -45,6 +48,22 @@ export function businessJsonLd(districts: { name: string }[]) {
     description: SITE.description,
     address: { '@type': 'PostalAddress', addressRegion: 'Kerala', addressCountry: 'IN' },
     areaServed: districts.map((d) => ({ '@type': 'AdministrativeArea', name: `${d.name}, Kerala` })),
+    department: OFFICES.map((o) => ({
+      '@type': 'HomeAndConstructionBusiness',
+      '@id': `${SITE.url}/#office-${o.district}`,
+      name: `${SITE.name} — ${o.name}`,
+      url: `${SITE.url}/locations/${o.district}`,
+      telephone: CONTACT.phoneDisplay.replace(/\s/g, ''),
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: o.streetAddress,
+        addressLocality: o.locality,
+        postalCode: o.postalCode,
+        addressRegion: 'Kerala',
+        addressCountry: 'IN',
+      },
+      areaServed: { '@type': 'AdministrativeArea', name: `${districts.find((d) => d.slug === o.district)?.name ?? o.district}, Kerala` },
+    })),
   };
 }
 

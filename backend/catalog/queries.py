@@ -1,4 +1,4 @@
-from django.db.models import Prefetch
+from django.db.models import F, Prefetch
 
 from .models import District, Service, ServiceArea, Town
 
@@ -12,9 +12,17 @@ def active_towns():
 
 
 def districts_with_towns():
-    return District.objects.prefetch_related(Prefetch("towns", queryset=active_towns(), to_attr="active_towns"))
+    return District.objects.prefetch_related(
+        Prefetch("towns", queryset=active_towns(), to_attr="active_towns"),
+        Prefetch("services", queryset=active_services(), to_attr="offered_services"),
+    )
 
 
 def published_areas():
-    """Landing pages that may be shown: published, with an active service and town."""
-    return ServiceArea.objects.filter(is_published=True, service__is_active=True, town__is_active=True)
+    """Landing pages that may be shown: published, active, and a service the district offers."""
+    return ServiceArea.objects.filter(
+        is_published=True,
+        service__is_active=True,
+        town__is_active=True,
+        town__district__services=F("service"),
+    )

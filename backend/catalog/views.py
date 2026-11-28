@@ -41,6 +41,7 @@ class ServiceDetailView(APIView):
             "faqs": resolve_faqs(service=service),
             "faq_tokens": faq_tokens(service=service),
             "towns": towns,
+            "available_in": service.districts.order_by("sort_order", "name"),
         }
         return Response(ServiceDetailSerializer(service, context=context).data)
 
@@ -57,7 +58,7 @@ class DistrictHubView(APIView):
         current = next((d for d in districts if d.slug == district), None)
         if current is None:
             return Response({"detail": "Not found."}, status=404)
-        services = list(active_services())
+        services = current.offered_services
         pages = published_areas().filter(town__district=current).values_list("town__slug", "service__slug")
         data = {
             "district": current,
@@ -92,13 +93,16 @@ class TownPageView(APIView):
 class PublishedPagesView(APIView):
     @extend_schema(responses=PublishedPageSerializer(many=True))
     def get(self, request):
-        rows = published_areas().values("town__district__slug", "town__slug", "service__slug", "updated_at")
+        rows = published_areas().values(
+            "town__district__slug", "town__slug", "service__slug", "updated_at", "is_indexable"
+        )
         data = [
             {
                 "district": r["town__district__slug"],
                 "town": r["town__slug"],
                 "service": r["service__slug"],
                 "updated_at": r["updated_at"],
+                "is_indexable": r["is_indexable"],
             }
             for r in rows
         ]
@@ -137,6 +141,7 @@ class LandingPageView(APIView):
             "types": area.types,
             "brands": area.brands,
             "areas_covered": area.areas_covered,
+            "is_indexable": area.is_indexable,
             "faqs": resolve_faqs(service_area=area, service=area.service, district=district_obj),
             "nearby": {"same_service_towns": same_service_towns, "other_services": other_services},
         }

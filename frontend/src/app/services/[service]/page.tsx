@@ -17,7 +17,7 @@ import { api } from '@/lib/api';
 import { CONTACT } from '@/lib/config';
 import { buildSiteIndex } from '@/lib/pageContext';
 import { pageMetadata } from '@/lib/seo';
-import { serviceNoun, servicePhrase } from '@/lib/text';
+import { listJoin, serviceNoun, servicePhrase } from '@/lib/text';
 import type { Town } from '@/types/api';
 
 type Params = Promise<{ service: string }>;
@@ -32,8 +32,9 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { service } = await params;
   const s = await api.service(service);
+  const places = s.availableIn.map((d) => d.name).join(', ').replace(/, ([^,]*)$/, ' & $1');
   return pageMetadata({
-    title: `${s.name} in Kannur, Thrissur & Kochi`,
+    title: places ? `${s.name} in ${places}` : s.name,
     description: `${s.shortDescription} Book a local technician by phone, WhatsApp or online — quote before any work.`,
     path: `/services/${service}`,
   });
@@ -44,6 +45,8 @@ export default async function ServicePage({ params }: { params: Params }) {
   const [s, services, districts] = await Promise.all([api.service(service), api.services(), api.locations()]);
   const index = buildSiteIndex(services, districts);
   const svc = { slug: s.slug, name: s.name };
+  const places = s.availableIn.map((d) => d.name);
+  const onlySome = places.length > 0 && places.length < districts.length;
 
   // Towns with a published landing page, grouped by district in district order.
   const byDistrict = districts
@@ -58,10 +61,15 @@ export default async function ServicePage({ params }: { params: Params }) {
       >
         <header>
           <p className="eyebrow flex items-center gap-2">
-            <ServiceIcon icon={s.icon} size={18} /> Kannur · Thrissur · Kochi
+            <ServiceIcon icon={s.icon} size={18} /> {places.join(' · ') || 'Kannur · Thrissur · Kochi'}
           </p>
           <h1 className="h1 mt-3">{s.name}</h1>
           <p className="lead mt-4">{s.description || s.shortDescription}</p>
+          {onlySome && (
+            <p className="mt-3 font-semibold text-ink">
+              Available in {listJoin(places)} only.
+            </p>
+          )}
           <div className="mt-6 flex flex-wrap gap-3">
             <WhatsAppLink service={svc} placement="service_hero" className={buttonClasses('whatsapp')}>
               <MessageCircle size={20} strokeWidth={1.8} aria-hidden /> WhatsApp for {servicePhrase(s.name)}
@@ -92,6 +100,15 @@ export default async function ServicePage({ params }: { params: Params }) {
                 </div>
               ))}
             </div>
+          </section>
+        )}
+
+        {s.brands.length > 0 && (
+          <section aria-labelledby="brands-heading">
+            <h2 id="brands-heading" className="font-display text-2xl font-bold lg:text-[1.75rem]">
+              Brands we service
+            </h2>
+            <p className="mt-4 text-slate">{s.brands.join(' · ')}</p>
           </section>
         )}
 

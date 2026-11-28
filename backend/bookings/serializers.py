@@ -48,8 +48,14 @@ class BookingCreateSerializer(serializers.ModelSerializer):
         return {str(k)[:40]: v[:200] for k, v in list(value.items())[:10]}
 
     def validate(self, data):
-        if not data.get("town") and not data.get("other_location", "").strip():
+        town = data.get("town")
+        if not town and not data.get("other_location", "").strip():
             raise serializers.ValidationError({"town": "Choose your location"})
+        service = data.get("service")
+        if town and service and not town.district.services.filter(pk=service.pk).exists():
+            raise serializers.ValidationError(
+                {"service": f"{service.name} isn't available in {town.district.name}. Call or WhatsApp us to check."}
+            )
         return data
 
 

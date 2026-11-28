@@ -94,6 +94,18 @@ DISTRICTS = [
 # Landing pages published at launch; the rest are created unpublished so thin pages never go live.
 PUBLISHED_SERVICES = {"ac-service", "refrigerator-repair", "washing-machine-repair", "plumbing", "electrical"}
 
+# Services each district offers (SEO audit, Nov 2026). None = every service. Kochi is unaudited:
+# everything except TV (Kannur-only) until the client confirms.
+DISTRICT_SERVICES = {
+    "kannur": None,
+    "thrissur": ["ac-service", "refrigerator-repair", "washing-machine-repair"],
+    "kochi": [s for s, *_ in SERVICES if s != "tv-service"],
+}
+ALSO_SERVING = {
+    "kannur": ["Pinarayi", "Kuthuparamba", "Anjarakandy", "Azhikode", "Chakkarakkal", "Mambram", "Kottiyur"],
+    "thrissur": ["Wadakkanchery", "Kodakara", "Chelakkara", "Kodungallur", "Chavakkad"],
+}
+
 GURUVAYOOR_AC_INTRO = (
     "Guruvayoor’s warm, humid weather keeps air conditioners running for long hours — in family homes, "
     "flats and the guest houses around the temple town alike. Happy Services handles AC servicing, repairs, "
@@ -174,8 +186,20 @@ class Command(BaseCommand):
         towns = []
         for d_order, (slug, name, tagline, summary, intro, town_rows) in enumerate(DISTRICTS, start=1):
             district, _ = District.objects.get_or_create(
-                slug=slug, defaults={"name": name, "tagline": tagline, "summary": summary, "intro": intro, "sort_order": d_order}
+                slug=slug,
+                defaults={
+                    "name": name,
+                    "tagline": tagline,
+                    "summary": summary,
+                    "intro": intro,
+                    "also_serving": ALSO_SERVING.get(slug, []),
+                    "sort_order": d_order,
+                },
             )
+            if not district.services.exists():
+                offered = DISTRICT_SERVICES.get(slug)
+                qs = Service.objects.all() if offered is None else Service.objects.filter(slug__in=offered)
+                district.services.set(qs)
             for t_order, (t_slug, t_name, blurb) in enumerate(town_rows, start=1):
                 town, _ = Town.objects.get_or_create(
                     slug=t_slug,
@@ -187,6 +211,7 @@ class Command(BaseCommand):
     def seed_service_areas(self, services, towns):
         for service in services.values():
             for town in towns:
+                offered = town.district.services.filter(pk=service.pk).exists()
                 district = town.district.name
                 title = f"{service.name} in {town.name}"
                 if service.slug == "ac-service" and town.slug == "guruvayoor":
@@ -211,7 +236,7 @@ class Command(BaseCommand):
                         "types": AC_TYPES if service.slug == "ac-service" else [],
                         "brands": [],
                         "areas_covered": [town.name],
-                        "is_published": service.slug in PUBLISHED_SERVICES,
+                        "is_published": offered and service.slug in PUBLISHED_SERVICES,
                     },
                 )
 

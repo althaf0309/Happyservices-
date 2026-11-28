@@ -26,11 +26,10 @@ export function Hero({
           Serving Kannur · Thrissur · Kochi
         </p>
         <h1 className="h1 mt-5">
-          Trusted home &amp; appliance services <span className="text-happy">near you</span>
+          AC, Fridge &amp; Washing Machine Repair in <span className="text-happy">Kannur &amp; Thrissur</span>
         </h1>
         <p className="lead mt-5 max-w-xl">
-          AC, fridge and washing machine repair, plus plumbing, electrical, painting and more — booked in a minute by phone,
-          WhatsApp or online.
+          Plus plumbing, electrical, painting and more in Kannur and Kochi — booked in a minute by phone, WhatsApp or online.
         </p>
 
         {/* Mobile order: Call · WhatsApp · Book Service; desktop: Book / WhatsApp / Call */}

@@ -59,12 +59,14 @@ On Windows the e2e tests use your installed Edge (`PW_CHANNEL=msedge`); elsewher
 
 ## Content workflow (owner)
 
-- **Landing pages**: Admin → *Landing pages (service × town)*. A page is only live (and in the sitemap) when **Is published** is ticked. 110 rows exist; AC, fridge, washing machine, plumbing and electrical are published in all 10 towns. The rest are drafts.
+- **Services per district**: Admin → *Districts* → **Services**. Only these appear on the hub, in the booking form and service finder for that district's towns, and as live landing pages. Today: Kannur everything, Thrissur AC/fridge/washing machine, Kochi everything except TV (to be confirmed). *Also serving* lists extra places on the hub.
+- **Landing pages**: Admin → *Landing pages (service × town)*. A page is only live when **Is published** is ticked and its district offers the service. It stays `noindex` and out of the sitemap until **Ready for Google** is ticked, which should happen only when it has its own local intro, coverage list, local problems and FAQs (see the SEO checklist). 40 pages are live, none ready for Google yet.
+- **Old URLs**: the old site's URLs 301 to their new pages (`frontend/next.config.ts`); `/blog` returns 410.
 - **FAQs**: scope is global, service, district or landing page; the most specific scope with published FAQs wins. Text can use `{town}`, `{district}` and `{service}`.
 - **Reviews**: add real reviews only. The home Reviews section stays hidden until one is published.
 - **Photos**: upload in *Site photos* (home hero, team photo), *Services*, *Districts* and *Landing pages*. Empty slots show a neutral placeholder. Images are served as AVIF/WebP automatically; set `PUBLIC_BASE_URL` to the API's public origin.
 - **Privacy & Terms**: paste the final text in *Legal pages* and tick *Is published*. Until then the site shows a marked draft.
-- **Brands / AC types**: fill them in on one landing page, then run the *Copy types & brands…* action to apply them to every town for that service.
+- **Brands / AC types**: for the service page, fill **Brands** in Admin → *Services*. For landing pages, fill them in on one page, then run the *Copy types & brands…* action to apply them to every town for that service.
 - **Bookings**: filter by status, service, district, town and date; edit status inline; use *Export selected to CSV*.
 - Saving content calls the frontend's `/api/revalidate` (set `FRONTEND_REVALIDATE_URL` and `REVALIDATE_SECRET` on both apps), so pages update without a redeploy.
 

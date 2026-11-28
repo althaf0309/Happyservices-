@@ -16,7 +16,7 @@ import { api } from '@/lib/api';
 import { CONTACT } from '@/lib/config';
 import { buildSiteIndex } from '@/lib/pageContext';
 import { ogImageFor, pageMetadata } from '@/lib/seo';
-import { serviceLabel } from '@/lib/text';
+import { clampDescription, listJoin, serviceLabel, servicesHeading, servicesSummary } from '@/lib/text';
 
 type Params = Promise<{ district: string }>;
 
@@ -30,10 +30,10 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { district } = await params;
   const hub = await api.district(district);
-  const towns = hub.district.towns.map((t) => t.name).join(', ');
+  const towns = listJoin(hub.district.towns.map((t) => t.name));
   return pageMetadata({
-    title: `Home & Appliance Services in ${hub.district.name}`,
-    description: `AC, fridge and washing machine repair, plumbing and electrical work in ${towns}. Book a local Happy Services technician by phone, WhatsApp or online.`.slice(0, 170),
+    title: `${servicesHeading(hub.district.services)} in ${hub.district.name}`,
+    description: clampDescription(`${servicesSummary(hub.district.services)} in ${towns}. Book by phone, WhatsApp or online.`),
     path: `/locations/${district}`,
     ogImage: ogImageFor(district),
   });
@@ -57,7 +57,9 @@ export default async function DistrictHubPage({ params }: { params: Params }) {
           <p className="eyebrow">
             {d.name} district{d.tagline && ` · ${d.tagline}`}
           </p>
-          <h1 className="h1 mt-3">Home &amp; Appliance Services in {d.name}</h1>
+          <h1 className="h1 mt-3">
+            {servicesHeading(d.services)} in {d.name}
+          </h1>
           {d.intro && <p className="lead mt-5">{d.intro}</p>}
           <div className="mt-6 flex flex-wrap gap-3">
             <WhatsAppLink town={{ slug: '', name: d.name }} placement="hub_hero" className={buttonClasses('whatsapp')}>
@@ -139,9 +141,9 @@ export default async function DistrictHubPage({ params }: { params: Params }) {
                         town={{ slug: '', name: d.name }}
                         placement="hub_popular"
                         aria-label={`WhatsApp us about ${s.name} in ${d.name}`}
-                        className="grid h-11 w-11 place-items-center rounded-xl bg-whatsapp-50 text-whatsapp hover:bg-whatsapp hover:text-white"
+                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-whatsapp-50 px-3 text-sm font-semibold text-whatsapp hover:bg-whatsapp hover:text-white"
                       >
-                        <MessageCircle size={20} strokeWidth={1.8} aria-hidden />
+                        <MessageCircle size={18} strokeWidth={1.8} aria-hidden /> WhatsApp
                       </WhatsAppLink>
                     </div>
                   </div>
@@ -179,6 +181,17 @@ export default async function DistrictHubPage({ params }: { params: Params }) {
             { title: 'Book in a minute', text: 'Form, WhatsApp or phone — your town is pre-selected.' },
           ]}
         />
+
+        {d.alsoServing.length > 0 && (
+          <section aria-labelledby="also-serving-heading">
+            <h2 id="also-serving-heading" className="font-display text-2xl font-bold">
+              Also serving in {d.name}
+            </h2>
+            <p className="mt-3 text-slate">
+              {listJoin(d.alsoServing)}. Not sure we reach you? Send your location on WhatsApp and we’ll tell you straight away.
+            </p>
+          </section>
+        )}
 
         <FaqAccordion faqs={hub.faqs} title={`${d.name} FAQ`} />
 

@@ -1,9 +1,9 @@
-import { Mail, MessageCircle, Phone } from 'lucide-react';
+import { Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { BookingForm } from '@/components/booking/BookingForm';
 import { CallLink, WhatsAppLink } from '@/components/booking/ContactActions';
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
 import { api } from '@/lib/api';
-import { CONTACT } from '@/lib/config';
+import { CONTACT, OFFICES, officeAddress } from '@/lib/config';
 import { buildSiteIndex } from '@/lib/pageContext';
 import { pageMetadata } from '@/lib/seo';
 
@@ -62,6 +62,20 @@ export default async function ContactPage() {
                 </span>
               </a>
             </li>
+          </ul>
+          <h2 className="mt-10 font-display text-2xl font-bold">Our offices</h2>
+          <ul className="mt-4 grid max-w-md gap-3">
+            {OFFICES.map((o) => (
+              <li key={o.district} className="card flex items-start gap-4 p-5">
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-happy-50 text-happy">
+                  <MapPin size={24} strokeWidth={1.8} aria-hidden />
+                </span>
+                <span>
+                  <span className="block font-semibold">{o.name}</span>
+                  <address className="text-sm not-italic text-slate">{officeAddress(o)}</address>
+                </span>
+              </li>
+            ))}
           </ul>
         </div>
         <BookingForm services={index.services} districts={index.districts} />

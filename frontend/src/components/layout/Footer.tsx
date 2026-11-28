@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { CallLink } from '@/components/booking/ContactActions';
 import { PageWhatsAppLink } from '@/components/booking/StickyMobileBar';
 import { LogoMark } from '@/components/ui/Logo';
-import { CONTACT, SITE } from '@/lib/config';
+import { CONTACT, OFFICES, SITE, officeAddress } from '@/lib/config';
 import { buildSiteIndex } from '@/lib/pageContext';
 import { serviceLabel } from '@/lib/text';
 import type { District, Service } from '@/types/api';
@@ -34,6 +34,14 @@ export function Footer({ services, districts }: { services: Service[]; districts
           <a href={`mailto:${CONTACT.email}`} className={`${link} mt-2 block`}>
             {CONTACT.email}
           </a>
+          <ul className="mt-5 space-y-3 text-sm text-white/75">
+            {OFFICES.map((o) => (
+              <li key={o.district}>
+                <span className="block font-semibold text-white">{o.name}</span>
+                <address className="not-italic">{officeAddress(o)}</address>
+              </li>
+            ))}
+          </ul>
         </div>
 
         <nav aria-label="Services">

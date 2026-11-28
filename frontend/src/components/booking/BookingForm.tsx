@@ -15,14 +15,11 @@ import {
   toBookingPayload,
   type BookingInput,
 } from '@/lib/schemas/booking';
+import { unavailableMessage, type BookingDistrict } from '@/lib/coverage';
 import type { ApiValidationError, BookingCreated } from '@/types/api';
 import { CallLink, WhatsAppLink, type Named } from './ContactActions';
 
-export interface BookingDistrict {
-  slug: string;
-  name: string;
-  towns: Named[];
-}
+export type { BookingDistrict } from '@/lib/coverage';
 
 interface Props {
   services: Named[];
@@ -63,6 +60,20 @@ export function BookingForm({ services, districts, defaultService = '', defaultT
   const [townSlug, setTownSlug] = useState(defaultTown);
   const selectedService = services.find((s) => s.slug === serviceSlug);
   const selectedTown = districts.flatMap((d) => d.towns).find((t) => t.slug === townSlug);
+  // Once a town is chosen, list only what its district offers (keeping an already-picked service visible).
+  const townDistrict = districts.find((d) => d.towns.some((t) => t.slug === townSlug));
+  const serviceOptions = townDistrict
+    ? services.filter((s) => townDistrict.services.includes(s.slug) || s.slug === serviceSlug)
+    : services;
+  const unavailable = unavailableMessage(services, districts, serviceSlug, townSlug);
+
+  const validate = (values: Record<string, unknown>) => {
+    const result = bookingSchema.safeParse(values);
+    const next: Errors = result.success ? {} : fieldErrors(result.error);
+    const notOffered = unavailableMessage(services, districts, String(values.service ?? ''), String(values.town ?? ''));
+    if (notOffered && !next.service) next.service = notOffered;
+    return { result, errors: next };
+  };
 
   const readValues = (form: HTMLFormElement) => ({ ...Object.fromEntries(new FormData(form)), source });
 
@@ -76,18 +87,15 @@ export function BookingForm({ services, districts, defaultService = '', defaultT
     const target = e.target as HTMLInputElement;
     if (target.name === 'service') setServiceSlug(target.value);
     if (target.name === 'town') setTownSlug(target.value);
-    if (attempted) {
-      const result = bookingSchema.safeParse(readValues(e.currentTarget));
-      setErrors(result.success ? {} : fieldErrors(result.error));
-    }
+    if (attempted) setErrors(validate(readValues(e.currentTarget)).errors);
   };
 
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setAttempted(true);
-    const result = bookingSchema.safeParse({ ...readValues(e.currentTarget), ...collectContext() });
-    if (!result.success) {
-      showErrors(fieldErrors(result.error));
+    const { result, errors: found } = validate({ ...readValues(e.currentTarget), ...collectContext() });
+    if (!result.success || Object.keys(found).length) {
+      showErrors(found);
       return;
     }
     setErrors({});
@@ -184,17 +192,18 @@ export function BookingForm({ services, districts, defaultService = '', defaultT
             </Field>
           </div>
 
-          <Field id={fid('service')} label="Service needed" required error={errors.service}>
+          <Field id={fid('service')} label="Service needed" required error={errors.service ?? unavailable}>
             <SelectShell>
               <select
                 name="service"
-                defaultValue={defaultService}
-                {...errorProps(fid('service'), errors.service)}
+                value={serviceSlug}
+                onChange={(e) => setServiceSlug(e.target.value)}
+                {...errorProps(fid('service'), errors.service ?? unavailable)}
                 aria-required
                 className="field-input appearance-none pr-11"
               >
                 <option value="">Choose a service</option>
-                {services.map((s) => (
+                {serviceOptions.map((s) => (
                   <option key={s.slug} value={s.slug}>
                     {s.name}
                   </option>

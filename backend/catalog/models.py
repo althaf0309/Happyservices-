@@ -13,6 +13,9 @@ class Service(models.Model):
     is_featured = models.BooleanField(default=False, help_text="The large 'Most requested' card on the home page.")
     image = models.ImageField(upload_to="services/", blank=True, help_text="Card and service-page photo.")
     image_alt = models.CharField(max_length=160, blank=True)
+    brands = models.JSONField(
+        default=list, blank=True, help_text="'Brands we service' on the service page. Confirmed brands only."
+    )
     sort_order = models.PositiveIntegerField(default=0)
     is_active = models.BooleanField(default=True)
 
@@ -44,6 +47,18 @@ class District(models.Model):
     intro = models.TextField(blank=True, help_text="Paragraph under the district hub heading.")
     image = models.ImageField(upload_to="districts/", blank=True, help_text="Region card and district hub photo.")
     image_alt = models.CharField(max_length=160, blank=True)
+    services = models.ManyToManyField(
+        Service,
+        blank=True,
+        related_name="districts",
+        help_text=(
+            "Services offered in this district. Hub lists, the booking form and landing pages follow this; "
+            "pages for other services stay offline even if published."
+        ),
+    )
+    also_serving = models.JSONField(
+        default=list, blank=True, help_text="Other places served without their own page, shown on the hub."
+    )
     sort_order = models.PositiveIntegerField(default=0)
 
     class Meta:
@@ -86,6 +101,14 @@ class ServiceArea(models.Model):
     brands = models.JSONField(default=list, blank=True)
     areas_covered = models.JSONField(default=list, blank=True)
     is_published = models.BooleanField(default=False)
+    is_indexable = models.BooleanField(
+        "Ready for Google",
+        default=False,
+        help_text=(
+            "Tick only when the page has its own local intro, coverage list, local problems and FAQs. "
+            "Until then it stays live but is marked noindex and left out of the sitemap."
+        ),
+    )
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:

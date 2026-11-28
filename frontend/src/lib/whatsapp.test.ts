@@ -38,7 +38,7 @@ describe('text helpers', () => {
 describe('contextFromPath', () => {
   const index = {
     services: [{ slug: 'ac-service', name: 'AC Service' }],
-    districts: [{ slug: 'thrissur', name: 'Thrissur', towns: [{ slug: 'guruvayoor', name: 'Guruvayoor' }] }],
+    districts: [{ slug: 'thrissur', name: 'Thrissur', towns: [{ slug: 'guruvayoor', name: 'Guruvayoor' }], services: ['ac-service'] }],
   };
 
   it('reads service and town from a landing URL', () => {

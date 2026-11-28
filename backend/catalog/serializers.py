@@ -58,10 +58,14 @@ class DistrictSerializer(ImageFieldMixin, serializers.ModelSerializer):
     # Expects districts fetched with catalog.queries.districts_with_towns()
     towns = TownSerializer(many=True, source="active_towns")
     image = serializers.SerializerMethodField()
+    services = serializers.SerializerMethodField(help_text="Slugs of the services offered in this district.")
 
     class Meta:
         model = District
-        fields = ["slug", "name", "tagline", "summary", "image", "towns"]
+        fields = ["slug", "name", "tagline", "summary", "image", "towns", "services", "also_serving"]
+
+    def get_services(self, obj) -> list[str]:
+        return [s.slug for s in obj.offered_services]
 
 
 class DistrictDetailSerializer(DistrictSerializer):
@@ -99,14 +103,33 @@ class ReviewSerializer(serializers.ModelSerializer):
         return obj.town.name if obj.town else ""
 
 
+class DistrictRefSerializer(serializers.Serializer):
+    slug = serializers.CharField()
+    name = serializers.CharField()
+
+
 class ServiceDetailSerializer(ServiceSerializer):
     sub_services = SubServiceSerializer(many=True)
     common_problems = CommonProblemSerializer(many=True)
     faqs = serializers.SerializerMethodField()
     towns = serializers.SerializerMethodField()
+    available_in = serializers.SerializerMethodField(help_text="Districts that offer this service.")
 
     class Meta(ServiceSerializer.Meta):
-        fields = [*ServiceSerializer.Meta.fields, "description", "sub_services", "common_problems", "faqs", "towns"]
+        fields = [
+            *ServiceSerializer.Meta.fields,
+            "description",
+            "brands",
+            "sub_services",
+            "common_problems",
+            "faqs",
+            "towns",
+            "available_in",
+        ]
+
+    @extend_schema_field(DistrictRefSerializer(many=True))
+    def get_available_in(self, obj):
+        return [{"slug": d.slug, "name": d.name} for d in self.context["available_in"]]
 
     @extend_schema_field(FaqSerializer(many=True))
     def get_faqs(self, obj):
@@ -143,6 +166,7 @@ class PublishedPageSerializer(serializers.Serializer):
     town = serializers.CharField()
     service = serializers.CharField()
     updated_at = serializers.DateTimeField()
+    is_indexable = serializers.BooleanField()
 
 
 class NearbySerializer(serializers.Serializer):
@@ -164,6 +188,7 @@ class LandingPageSerializer(serializers.Serializer):
     types = serializers.ListField(child=serializers.CharField())
     brands = serializers.ListField(child=serializers.CharField())
     areas_covered = serializers.ListField(child=serializers.CharField())
+    is_indexable = serializers.BooleanField()
     faqs = FaqSerializer(many=True)
     nearby = NearbySerializer()
 

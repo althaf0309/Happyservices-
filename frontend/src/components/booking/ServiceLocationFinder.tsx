@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useId, useState, type FormEvent } from 'react';
 import { buttonClasses } from '@/components/ui/Button';
 import { SelectShell } from '@/components/ui/Field';
-import type { BookingDistrict } from './BookingForm';
+import { unavailableMessage, type BookingDistrict } from '@/lib/coverage';
 import type { Named } from './ContactActions';
 
 /**
@@ -29,10 +29,20 @@ export function ServiceLocationFinder({
   const [service, setService] = useState('');
   const [town, setTown] = useState('');
   const [error, setError] = useState('');
+  // Once a town is chosen, list only what its district offers (keeping an already-picked service visible).
+  const townDistrict = districts.find((d) => d.towns.some((t) => t.slug === town));
+  const serviceOptions = townDistrict
+    ? services.filter((s) => townDistrict.services.includes(s.slug) || s.slug === service)
+    : services;
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
     const district = districts.find((d) => d.towns.some((t) => t.slug === town))?.slug;
+    const notOffered = unavailableMessage(services, districts, service, town);
+    if (notOffered) {
+      setError(notOffered);
+      return;
+    }
     if (service && district && published.includes(`${district}/${town}/${service}`)) {
       router.push(`/${district}/${town}/${service}`);
     } else if (service) {
@@ -56,7 +66,7 @@ export function ServiceLocationFinder({
           <SelectShell>
             <select id={`${uid}-s`} value={service} onChange={(e) => setService(e.target.value)} className="field-input appearance-none pr-11">
               <option value="">Select a service</option>
-              {services.map((s) => (
+              {serviceOptions.map((s) => (
                 <option key={s.slug} value={s.slug}>
                   {s.name}
                 </option>
