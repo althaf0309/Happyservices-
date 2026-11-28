@@ -6,7 +6,7 @@ export const CONTACT = {
   email: 'newhappyservices@gmail.com',
 } as const;
 
-/** Staffed offices (SEO audit, Nov 2026). Thrissur gets one once its address is final. */
+/** Staffed offices, shown in the footer, on the contact page and in LocalBusiness JSON-LD. */
 export const OFFICES = [
   {
     district: 'kannur',
@@ -16,10 +16,17 @@ export const OFFICES = [
     postalCode: '670741',
   },
   {
+    district: 'thrissur',
+    name: 'Thrissur office',
+    streetAddress: 'Mae 41, Mankara, Enkakad',
+    locality: 'Wadakkanchery',
+    postalCode: '680589',
+  },
+  {
     district: 'kochi',
     name: 'Kochi office',
-    streetAddress: 'X7PV+G97, Kathrikadavu, Kaloor',
-    locality: 'Ernakulam',
+    streetAddress: '66, Chammany, Kathrikadavu, Kaloor',
+    locality: 'Kochi',
     postalCode: '682017',
   },
 ] as const;
